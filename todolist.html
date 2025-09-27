@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simple To‑Do List</title>
+  <!-- TailwindCSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    /* Smooth focus ring for better accessibility */
+    .focus-ring:focus {
+      outline: none;
+      box-shadow: 0 0 0 4px rgba(59,130,246,0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-indigo-900 via-indigo-800 to-slate-900 text-slate-100 antialiased">
+  <div class="max-w-5xl mx-auto p-6 md:p-10">
+    <!-- Header -->
+    <header class="mb-8">
+      <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight">
+        ✅ To‑Do List
+      </h1>
+    </header>
+
+    <!-- Input Row -->
+    <section class="bg-white/10 backdrop-blur rounded-2xl border border-white/10 p-5 md:p-6 shadow-xl">
+      <h2 class="text-lg font-semibold mb-4">Add a New Task</h2>
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+        <!-- Task Name -->
+        <div class="col-span-1 md:col-span-2">
+          <label class="block text-sm text-slate-300 mb-1">Task Name</label>
+          <input id="taskName" type="text" placeholder="e.g., Prepare report"
+                 class="w-full px-3 py-2 rounded-lg bg-white/80 text-slate-900 focus-ring placeholder-slate-500">
+        </div>
+
+        <!-- Priority -->
+        <div>
+          <label class="block text-sm text-slate-300 mb-1">Priority</label>
+          <select id="taskPriority"
+                  class="w-full px-3 py-2 rounded-lg bg-white/80 text-slate-900 focus-ring">
+            <option value="High">High 🔴</option>
+            <option value="Medium" selected>Medium 🟠</option>
+            <option value="Low">Low 🟢</option>
+          </select>
+        </div>
+
+        <!-- Start Date -->
+        <div>
+          <label class="block text-sm text-slate-300 mb-1">Start Date</label>
+          <input id="startDate" type="date"
+                 class="w-full px-3 py-2 rounded-lg bg-white/80 text-slate-900 focus-ring">
+        </div>
+
+        <!-- End Date -->
+        <div>
+          <label class="block text-sm text-slate-300 mb-1">End Date</label>
+          <input id="endDate" type="date"
+                 class="w-full px-3 py-2 rounded-lg bg-white/80 text-slate-900 focus-ring">
+        </div>
+      </div>
+
+      <!-- Add Button -->
+      <div class="mt-4 flex items-center gap-3">
+        <button id="addBtn"
+                class="inline-flex items-center gap-2 bg-indigo-500 hover:bg-indigo-600 active:bg-indigo-700 transition text-white font-semibold px-5 py-2.5 rounded-xl shadow focus-ring">
+          + Add Task
+        </button>
+        <p id="formMsg" class="text-sm text-rose-300 hidden">Please fill task name and valid dates.</p>
+      </div>
+    </section>
+
+    <!-- Due Date Alerts -->
+    <section id="alertsSection" class="mt-8 hidden">
+      <div class="bg-gradient-to-r from-rose-500/20 to-orange-500/20 border border-rose-400/30 rounded-2xl p-4 mb-6">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="text-2xl">⚠</span>
+          <h3 class="text-lg font-semibold text-rose-200">Due Date Reminders</h3>
+        </div>
+        <div id="alertsList" class="space-y-2">
+          <!-- Alert items will be inserted here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Tasks Table -->
+    <section class="mt-8 bg-white/5 rounded-2xl border border-white/10 overflow-hidden">
+      <div class="px-5 py-4 flex items-center justify-between">
+        <h3 class="text-lg font-semibold">Tasks</h3>
+        <div class="flex items-center gap-4">
+          <!-- Search Input -->
+          <div class="relative">
+            <input id="searchInput" type="text" placeholder="Search tasks..."
+                   class="w-64 px-3 py-2 pl-9 rounded-lg bg-white/10 text-slate-100 placeholder-slate-400 border border-white/20 focus-ring text-sm">
+            <span class="absolute left-3 top-2.5 text-slate-400">🔍</span>
+          </div>
+          <div class="flex items-center gap-2 text-sm">
+            <span class="px-2 py-1 rounded bg-green-500/20 text-green-300">Low</span>
+            <span class="px-2 py-1 rounded bg-amber-500/20 text-amber-300">Medium</span>
+            <span class="px-2 py-1 rounded bg-rose-500/20 text-rose-300">High</span>
+          </div>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table id="tasksTable" class="w-full">
+          <thead class="bg-white/5">
+            <tr class="text-left text-sm text-slate-300">
+              <th class="px-5 py-3 font-medium">Task</th>
+              <th class="px-5 py-3 font-medium">Priority</th>
+              <th class="px-5 py-3 font-medium">Start Date</th>
+              <th class="px-5 py-3 font-medium">End Date</th>
+              <th class="px-5 py-3 font-medium">Status</th>
+              <th class="px-5 py-3 font-medium">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tasksBody" class="divide-y divide-white/10">
+            <!-- Tasks will be inserted here -->
+          </tbody>
+        </table>
+      </div>
+      <div id="emptyState" class="text-center py-12 text-slate-400">
+        <div class="text-4xl mb-3">📝</div>
+        <p class="text-lg">No tasks yet</p>
+        <p class="text-sm">Add your first task above to get started!</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let tasks = [];
+    let taskIdCounter = 1;
+
+    function addTask() {
+      const taskName = document.getElementById('taskName').value.trim();
+      const priority = document.getElementById('taskPriority').value;
+      const startDate = document.getElementById('startDate').value;
+      const endDate = document.getElementById('endDate').value;
+      const formMsg = document.getElementById('formMsg');
+
+      // Validation
+      if (!taskName) {
+        showFormMessage('Please enter a task name.');
+        return;
+      }
+
+      if (startDate && endDate && new Date(startDate) > new Date(endDate)) {
+        showFormMessage('Start date cannot be after end date.');
+        return;
+      }
+
+      // Create task object
+      const task = {
+        id: taskIdCounter++,
+        name: taskName,
+        priority: priority,
+        startDate: startDate || null,
+        endDate: endDate || null,
+        status: 'Pending',
+        completed: false
+      };
+
+      tasks.push(task);
+      renderTasks();
+      clearForm();
+      hideFormMessage();
+
+      // Check for due date alerts
+      checkDueDateAlerts();
+    }
+
+    // Search functionality
+    function filterTasks() {
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+      const rows = document.querySelectorAll('#tasksTable tbody tr');
+      
+      rows.forEach(row => {
+        const taskName = row.cells[0].textContent.toLowerCase();
+        const priority = row.cells[1].textContent.toLowerCase();
+        const startDate = row.cells[2].textContent.toLowerCase();
+        const endDate = row.cells[3].textContent.toLowerCase();
+        
+        const matches = taskName.includes(searchTerm) || 
+                       priority.includes(searchTerm) || 
+                       startDate.includes(searchTerm) || 
+                       endDate.includes(searchTerm);
+        
+        row.style.display = matches ? '' : 'none';
+      });
+    }
+
+    // Check for tasks due soon and show alerts
+    function checkDueDateAlerts() {
+      const today = new Date();
+      const threeDaysFromNow = new Date();
+      threeDaysFromNow.setDate(today.getDate() + 3);
+
+      const upcomingTasks = tasks.filter(task => {
+        if (!task.endDate || task.completed) return false;
+        const endDate = new Date(task.endDate);
+        return endDate >= today && endDate <= threeDaysFromNow;
+      });
+
+      const alertsSection = document.getElementById('alertsSection');
+      const alertsList = document.getElementById('alertsList');
+
+      if (upcomingTasks.length > 0) {
+        alertsSection.classList.remove('hidden');
+        alertsList.innerHTML = upcomingTasks.map(task => {
+          const daysLeft = Math.ceil((new Date(task.endDate) - today) / (1000 * 60 * 60 * 24));
+          const urgencyClass = daysLeft <= 1 ? 'text-rose-200' : 'text-orange-200';
+          const urgencyText = daysLeft === 0 ? 'Due today!' : daysLeft === 1 ? 'Due tomorrow!' : `Due in ${daysLeft} days`;
+          
+          return `
+            <div class="flex items-center justify-between bg-white/10 rounded-lg p-3">
+              <div>
+                <span class="font-medium">${task.name}</span>
+                <span class="text-sm text-slate-300 ml-2">(${task.priority} priority)</span>
+              </div>
+              <span class="text-sm font-medium ${urgencyClass}">${urgencyText}</span>
+            </div>
+          `;
+        }).join('');
+      } else {
+        alertsSection.classList.add('hidden');
+      }
+    }
+
+    function renderTasks() {
+      const tbody = document.getElementById('tasksBody');
+      const emptyState = document.getElementById('emptyState');
+
+      if (tasks.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+
+      tbody.innerHTML = tasks.map(task => {
+        const priorityColors = {
+          'High': 'bg-rose-500/20 text-rose-300',
+          'Medium': 'bg-amber-500/20 text-amber-300',
+          'Low': 'bg-green-500/20 text-green-300'
+        };
+
+        const statusColors = {
+          'Pending': 'bg-slate-500/20 text-slate-300',
+          'In Progress': 'bg-blue-500/20 text-blue-300',
+          'Completed': 'bg-green-500/20 text-green-300'
+        };
+
+        const rowClass = task.completed ? 'opacity-60' : '';
+        const nameClass = task.completed ? 'line-through' : '';
+
+        return `
+          <tr class="hover:bg-white/5 transition ${rowClass}">
+            <td class="px-5 py-4">
+              <span class="${nameClass}">${task.name}</span>
+            </td>
+            <td class="px-5 py-4">
+              <span class="px-2 py-1 rounded text-xs font-medium ${priorityColors[task.priority]}">
+                ${task.priority}
+              </span>
+            </td>
+            <td class="px-5 py-4 text-sm text-slate-300">
+              ${task.startDate ? formatDate(task.startDate) : '—'}
+            </td>
+            <td class="px-5 py-4 text-sm text-slate-300">
+              ${task.endDate ? formatDate(task.endDate) : '—'}
+            </td>
+            <td class="px-5 py-4">
+              <select onchange="updateTaskStatus(${task.id}, this.value)" 
+                      class="px-2 py-1 rounded text-xs font-medium bg-white/10 text-slate-100 border border-white/20 focus-ring">
+                <option value="Pending" ${task.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                <option value="In Progress" ${task.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                <option value="Completed" ${task.status === 'Completed' ? 'selected' : ''}>Completed</option>
+              </select>
+            </td>
+            <td class="px-5 py-4">
+              <div class="flex items-center gap-2">
+                <button onclick="toggleComplete(${task.id})" 
+                        class="text-xs px-2 py-1 rounded transition ${task.completed ? 'bg-amber-500/20 text-amber-300 hover:bg-amber-500/30' : 'bg-green-500/20 text-green-300 hover:bg-green-500/30'}">
+                  ${task.completed ? 'Undo' : 'Complete'}
+                </button>
+                <button onclick="deleteTask(${task.id})" 
+                        class="text-xs px-2 py-1 rounded bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 transition">
+                  Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateTaskStatus(taskId, newStatus) {
+      const task = tasks.find(t => t.id === taskId);
+      if (task) {
+        task.status = newStatus;
+        task.completed = newStatus === 'Completed';
+        renderTasks();
+        checkDueDateAlerts();
+      }
+    }
+
+    function toggleComplete(taskId) {
+      const task = tasks.find(t => t.id === taskId);
+      if (task) {
+        task.completed = !task.completed;
+        task.status = task.completed ? 'Completed' : 'Pending';
+        renderTasks();
+        checkDueDateAlerts();
+      }
+    }
+
+    function deleteTask(taskId) {
+      tasks = tasks.filter(t => t.id !== taskId);
+      renderTasks();
+      checkDueDateAlerts();
+    }
+
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      return date.toLocaleDateString('en-US', { 
+        month: 'short', 
+        day: 'numeric', 
+        year: 'numeric' 
+      });
+    }
+
+    function clearForm() {
+      document.getElementById('taskName').value = '';
+      document.getElementById('taskPriority').value = 'Medium';
+      document.getElementById('startDate').value = '';
+      document.getElementById('endDate').value = '';
+    }
+
+    function showFormMessage(message) {
+      const formMsg = document.getElementById('formMsg');
+      formMsg.textContent = message;
+      formMsg.classList.remove('hidden');
+    }
+
+    function hideFormMessage() {
+      document.getElementById('formMsg').classList.add('hidden');
+    }
+
+    // Event listeners
+    document.getElementById('addBtn').addEventListener('click', addTask);
+    document.getElementById('searchInput').addEventListener('input', filterTasks);
+    
+    // Allow Enter key to add task
+    document.getElementById('taskName').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        addTask();
+      }
+    });
+
+    // Initialize
+    renderTasks();
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'985a603a008ca90d',t:'MTc1ODk2OTU1My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
